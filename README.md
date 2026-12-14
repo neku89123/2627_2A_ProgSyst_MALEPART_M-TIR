@@ -290,7 +290,7 @@ La fonction est appelée **dans l'enfant**, juste **avant `execvp`** : seule la 
 Nous avons utilisé une **IA** pendant ce TP :
 
 - pour nous **aider à rédiger ce README** ;
-- pour nous **aider à comprendre les questions du TP**, et nous **expliquer ce que nous devions faire** à chaque étape ;
+- pour nous **aider à comprendre les questions du TP**, et nous **expliquer l'objectif de la question;
 - pour les **questions 6 et 7**, pour nous **guider dans la programmation** de nos fichiers : découpage de la commande en arguments avec `strtok`, utilisation de `execvp`, puis redirections avec `open` et `dup2`.
 
 ---
