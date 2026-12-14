@@ -1,68 +1,22 @@
-#include <stdio.h>
+#include <stdio.h>      // for snprintf
 #include <stdlib.h>
 #include <string.h>
 #include <sys/wait.h>
 #include <unistd.h>
-#include <time.h>
-
-#define WELCOME_MSG "Bienvenue dans le Shell ENSEA.\nPour quitter, tapez 'exit'.\n"
-#define PROMPT "enseash % "
-#define PROMPT_EXIT "enseash [exit:%d|%ldms] %% "
-#define PROMPT_SIGN "enseash [sign:%d|%ldms] %% "
-#define BYE_MSG "Bye bye...\n"
-#define EXIT_CMD "exit"
-#define MAX_MSG_SIZE 256
-#define BUF_SIZE 128
-#define MS_BY_S 1000
-#define NS_BY_MS 1000000
-#define MAX_ARG 64
-#define SEPARATOR " "
-
-static void write_message(const char *message)
-{
-    write(STDOUT_FILENO, message, strnlen(message, MAX_MSG_SIZE));
-}
-
-static long time_elapsed(struct timespec start, struct timespec end)
-{
-    return (end.tv_sec - start.tv_sec) * MS_BY_S
-         + (end.tv_nsec - start.tv_nsec) / NS_BY_MS;
-}
-
-static int split (char *line, char *args[])
-{
-    int count = 0;
-    char *word;
-    word = strtok(line, SEPARATOR);
-    while (word != NULL && count < MAX_ARG - 1) {
-        args[count] = word;
-        count++;
-        word = strtok(NULL, SEPARATOR);
-    }
-    args[count] = NULL;
-    return count;
-}
-
-static void build_prompt(char *prompt, int status, long duration)
-{
-    if (WIFEXITED(status)) {
-        snprintf(prompt, MAX_MSG_SIZE, PROMPT_EXIT, WEXITSTATUS(status), duration);
-    } else if (WIFSIGNALED(status)) {
-        snprintf(prompt, MAX_MSG_SIZE, PROMPT_SIGN, WTERMSIG(status), duration);
-    }
-}
+#include <time.h>       // for clock_gettime and struct timespec
+#include <utils.h>
 
 int main(void)
 {
-    char buf[BUF_SIZE];
-    char prompt[MAX_MSG_SIZE] = PROMPT;
-    char* arg[MAX_ARG];
+    char buf[BUF_SIZE];                   // User command
+    char prompt[MAX_MSG_SIZE] = PROMPT;   // Simple prompt until a command has been run
+    char *arg[MAX_ARG];
     int n;
-    int status;
+    int status;                           // Exit status of the command, filled by wait()
     int arg_count;
     pid_t pid;
-    struct timespec start;
-    struct timespec end;
+    struct timespec start;                // Time just before the command is launched
+    struct timespec end;                  // Time just after the command has finished
 
     write_message(WELCOME_MSG);
 
@@ -71,38 +25,47 @@ int main(void)
 
         n = read(STDIN_FILENO, buf, BUF_SIZE - 1);
 
+        // Ctrl+D or read error: leave the shell
         if (n <= 0) {
-            write_message("\n");
+            write_message("\n");   // Go to a new line, since Ctrl+D does not add one
             break;
         }
 
+        // Empty line: show the prompt again
         if (n == 1) {
             continue;
         }
 
+        // Replace the '\n' of the Enter key with the end of string
         buf[n - 1] = '\0';
 
-        arg_count=split(buf,arg);
-        if (arg_count==0)
-        {
+        // Split the command into words
+        arg_count = split(buf, arg);
+
+        // The line only contains spaces: show the prompt again
+        if (arg_count == 0) {
             continue;
         }
 
+        // "exit" command: compare the first word, to accept spaces before or after "exit".
+        // sizeof includes the '\0', so only "exit" exactly is recognized
         if (strncmp(arg[0], EXIT_CMD, sizeof(EXIT_CMD)) == 0) {
             break;
         }
 
-        clock_gettime(CLOCK_MONOTONIC, &start);
+        clock_gettime(CLOCK_MONOTONIC, &start);   // Start the timer just before the command is launched
 
         pid = fork();
         if (pid == 0) {
+            // v: the arguments are given in an array; p: the command is searched for in the PATH
             execvp(arg[0], arg);
-            exit(EXIT_FAILURE);
+            exit(EXIT_FAILURE);   // Reached only if the command does not exist
         }
 
+        // Wait for the end of the command before showing the prompt again
         wait(&status);
-        clock_gettime(CLOCK_MONOTONIC, &end);
-        build_prompt(prompt, status, time_elapsed(start, end));
+        clock_gettime(CLOCK_MONOTONIC, &end);   // Stop the timer just after the command has finished
+        build_prompt(prompt, status, time_elapsed(start, end));   // Update the prompt, displayed at the start of the next iteration
     }
 
     write_message(BYE_MSG);
