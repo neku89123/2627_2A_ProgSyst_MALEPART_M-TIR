@@ -2,7 +2,7 @@
 #include <string.h>
 #include <sys/wait.h>
 #include <unistd.h>
-#include <utils.h>
+#include "utils.h"
 
 //The purpose is to handle leaving the shell with "exit" or Ctrl+D.
 

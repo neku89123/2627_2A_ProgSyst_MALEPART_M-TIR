@@ -1,20 +1,28 @@
-#include <stdio.h>   // for snprintf
+#include <stdio.h>      // for snprintf
 #include <stdlib.h>
 #include <string.h>
 #include <sys/wait.h>
-#include <unistd.h>
+#include <unistd.h>     // for read, fork, execlp
+#include "utils.h"
 
+// Q4 prompts, without the duration (added in Q5)
+#define PROMPT_EXIT_Q4 "enseash [exit:%d] %% "   // %% displays the % character
+#define PROMPT_SIGN_Q4 "enseash [sign:%d] %% "   // %% displays the % character
 
-#define WELCOME_MSG "Bienvenue dans le Shell ENSEA.\nPour quitter, tapez 'exit'.\n"
-#define PROMPT "enseash % "
-#define PROMPT_EXIT "enseash [exit:%d] %% "   // %% displays the % character
-#define PROMPT_SIGN "enseash [sign:%d] %% "   // %% displays the % character
-#define BYE_MSG "Bye bye...\n"
-#define EXIT_CMD "exit"
-#define MAX_MSG_SIZE 256
-#define BUF_SIZE 128
+/* The purpose is to display in the prompt the exit code or the signal of the previous command. */
 
-//The purpose is to display in the prompt the exit code or the signal of the previous command.
+// Build the prompt from the exit status of the previous command
+static void build_prompt_q4(char *prompt, int status)
+{
+    // The command exited normally: display its exit code
+    if (WIFEXITED(status)) {
+        snprintf(prompt, MAX_MSG_SIZE, PROMPT_EXIT_Q4, WEXITSTATUS(status));   // snprintf writes to the string without displaying it, unlike printf
+    }
+    // The command was killed by a signal: display the signal number
+    else if (WIFSIGNALED(status)) {
+        snprintf(prompt, MAX_MSG_SIZE, PROMPT_SIGN_Q4, WTERMSIG(status));
+    }
+}
 
 int main(void)
 {
@@ -58,7 +66,7 @@ int main(void)
 
         // Wait for the end of the command before showing the prompt again
         wait(&status);
-        build_prompt(prompt, status);   // Update the prompt, displayed at the start of the next iteration
+        build_prompt_q4(prompt, status);   // Update the prompt, displayed at the start of the next iteration
     }
 
     write_message(BYE_MSG);

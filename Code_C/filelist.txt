@@ -5,5 +5,9 @@ Q4.c
 Q5.c
 Q6.c
 Q7.c
+count.txt
 enseash
 filelist.txt
+test.txt
+utils.c
+utils.h

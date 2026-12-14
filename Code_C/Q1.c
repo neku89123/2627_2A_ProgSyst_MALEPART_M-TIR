@@ -1,14 +1,12 @@
-
-#include <stdlib.h>  
-#include <string.h>   
-#include <unistd.h>  
+#include <stdlib.h>   // for EXIT_SUCCESS
 #include "utils.h"
 
+/* The purpose is to display a welcome message followed by a simple prompt. */
+
 int main(void) {
-    write_string(WELCOME_MESSAGE);
-    write_string(PROMPT);
+    write_message(WELCOME_MSG);
+    write_message(PROMPT);
 
-    //We do not yet have a loop; consequently, after the first prompt, the program stops.
-
+    // No loop yet, so the program stops after the first prompt
     return EXIT_SUCCESS;
 }

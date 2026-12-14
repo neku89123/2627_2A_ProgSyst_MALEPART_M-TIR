@@ -4,7 +4,10 @@
 #include <sys/wait.h>
 #include <unistd.h>
 #include <time.h>       // for clock_gettime and struct timespec
-#include <utils.h>
+#include "utils.h"
+
+
+//The purpose is to display in the prompt the execution time of the command, measured with clock_gettime
 
 int main(void)
 {

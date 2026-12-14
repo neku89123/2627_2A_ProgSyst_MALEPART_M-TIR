@@ -4,7 +4,9 @@
 #include <sys/wait.h>
 #include <unistd.h>
 #include <time.h>       // for clock_gettime and struct timespec
-#include <utils.h>
+#include "utils.h"
+
+//The purpose is to execute commands with arguments, like "ls -l".
 
 int main(void)
 {

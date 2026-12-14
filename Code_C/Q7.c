@@ -5,7 +5,7 @@
 #include <unistd.h>
 #include <time.h>       // for clock_gettime and struct timespec
 #include <fcntl.h>      // for open and the O_... flags
-#include <utils.h>
+#include "utils.h"
 
 
 //The purpose is to handle redirections of stdin and stdout with '<' and '>'.
