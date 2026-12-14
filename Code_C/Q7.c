@@ -4,6 +4,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 #include <time.h>
+#include <fcntl.h>
 
 #define WELCOME_MSG "Bienvenue dans le Shell ENSEA.\nPour quitter, tapez 'exit'.\n"
 #define PROMPT "enseash % "
@@ -17,6 +18,9 @@
 #define NS_BY_MS 1000000
 #define MAX_ARG 64
 #define SEPARATOR " "
+#define WRITE_TO ">"
+#define READ_FROM "<"
+#define FILE_MODE 0644
 
 static void write_message(const char *message)
 {
@@ -42,6 +46,51 @@ static int split (char *line, char *args[])
     args[count] = NULL;
     return count;
 }
+
+static void redirections(char *arg[])     //Assist by AI
+{
+    for (int i = 0; arg[i] != NULL; i++) {
+        if (strncmp(arg[i], WRITE_TO, sizeof(WRITE_TO)) == 0) {
+            char *filename = arg[i + 1];
+
+            if (filename == NULL) {
+                write_message("Missing file name after >\n");
+                exit(EXIT_FAILURE);
+            }
+
+            int fd = open(filename, O_WRONLY | O_CREAT | O_TRUNC, FILE_MODE);
+            if (fd == -1) {
+                write_message("Cannot open file\n");
+                exit(EXIT_FAILURE);
+            }
+
+            dup2(fd, STDOUT_FILENO);
+            close(fd);
+
+            arg[i] = NULL;
+        }
+        else if (strncmp(arg[i], READ_FROM, sizeof(READ_FROM)) == 0) {
+            char *filename = arg[i + 1];
+
+            if (filename == NULL) {
+                write_message("Missing file name after <\n");
+                exit(EXIT_FAILURE);
+            }
+
+            int fd = open(filename, O_RDONLY);
+            if (fd == -1) {
+                write_message("Cannot open file\n");
+                exit(EXIT_FAILURE);
+            }
+
+            dup2(fd, STDIN_FILENO);
+            close(fd);
+
+            arg[i] = NULL;
+        }
+    }
+}
+
 
 static void build_prompt(char *prompt, int status, long duration)
 {
@@ -96,6 +145,7 @@ int main(void)
 
         pid = fork();
         if (pid == 0) {
+            redirections(arg);
             execvp(arg[0], arg);
             exit(EXIT_FAILURE);
         }
