@@ -262,6 +262,14 @@ Le symbole est ensuite remplacé par `NULL` dans le tableau : la commande ne voi
 
 La fonction est appelée **dans l'enfant**, juste **avant `execvp`** : seule la commande est redirigée, pas le shell.
 
+### Qu'est ce que `execvp`, `fd` et `dup2`
+
+- **`execvp(arg[0], arg)`** remplace le programme de l'enfant par la commande. Le premier argument est le nom de la commande, le second est le tableau de tous ses mots, terminé par `NULL`. Le `p` fait chercher la commande dans le `PATH`.
+- **`fd`** (*file descriptor*) est le numéro que renvoie `open` quand il ouvre un fichier. Chaque programme a déjà trois numéros réservés : `0` pour l'entrée standard (le clavier), `1` pour la sortie standard (l'écran) et `2` pour les erreurs.
+- **`dup2(fd, 1)`** fait pointer le numéro `1` vers le fichier ouvert : tout ce que la commande « affiche » part alors dans le fichier. Avec `dup2(fd, 0)`, la commande lit le fichier au lieu du clavier. On ferme ensuite `fd` avec `close`, car il ne sert plus.
+
+L'ordre est donc : `open` → `dup2` → `close` → `execvp`. La commande démarre avec ses entrées-sorties déjà branchées sur les fichiers.
+
 ### Test
 
 ![Test de la question 7](Capture/q7.png)
@@ -290,7 +298,7 @@ La fonction est appelée **dans l'enfant**, juste **avant `execvp`** : seule la 
 Nous avons utilisé une **IA** pendant ce TP :
 
 - pour nous **aider à rédiger ce README** ;
-- pour nous **aider à comprendre les questions du TP**, et nous **expliquer l'objectif de la question;
+- pour nous **aider à comprendre les questions du TP**, et nous **expliquer l'objectif de chaque question** ;
 - pour les **questions 6 et 7**, pour nous **guider dans la programmation** de nos fichiers : découpage de la commande en arguments avec `strtok`, utilisation de `execvp`, puis redirections avec `open` et `dup2`.
 
 ---
